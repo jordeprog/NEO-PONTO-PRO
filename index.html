@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Terminal de Ponto Avançado - NEO Ponto PRO</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+    :root {
+      --bg-color: #0d111c;
+      --main-color: #00ffc8;
+      --glow-color: #00ffc8;
+      --error-color: #ff0070;
+      --success-color: #39ff14;
+      --warning-color: #ffea00;
+    }
+
+    body.light-mode {
+      --bg-color: #f7f7f7;
+      --main-color: #0077ff;
+      --glow-color: #0077ff;
+      --error-color: #ff4d4d;
+      --success-color: #00cc66;
+      --warning-color: #ffcc00;
+      color: #222;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      background-color: var(--bg-color);
+      color: var(--main-color);
+      font-family: 'Orbitron', sans-serif;
+      margin: 0;
+      padding: 30px;
+      gap: 40px;
+    }
+
+    .terminal-container {
+      background: rgba(15, 20, 30, 0.8);
+      border: 2px solid var(--main-color);
+      box-shadow: 0 0 20px rgba(0, 255, 200, 0.6), 0 0 5px rgba(0, 255, 200, 0.3) inset;
+      border-radius: 15px;
+      padding: 30px 30px 20px;
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+      backdrop-filter: blur(5px);
+    }
+
+    .header h1 {
+      font-size: 1.8em;
+      margin-bottom: 5px;
+      text-shadow: 0 0 5px var(--glow-color);
+      letter-spacing: 2px;
+    }
+
+    .header h2 {
+      font-size: 1em;
+      margin-bottom: 24px;
+      color: rgba(0, 255, 200, 0.7);
+      border-bottom: 1px solid rgba(0, 255, 200, 0.3);
+      padding-bottom: 10px;
+    }
+
+    .clock {
+      font-size: 3em;
+      font-weight: 700;
+      letter-spacing: 4px;
+      margin: 14px 0 4px;
+      text-shadow: 0 0 10px var(--glow-color), 0 0 20px rgba(0, 255, 200, 0.8);
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 8px;
+    }
+
+    .date-display {
+      font-size: 1em;
+      color: rgba(0, 255, 200, 0.7);
+      margin-bottom: 18px;
+    }
+
+    #employeeID {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 16px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--main-color);
+      border-radius: 5px;
+      color: var(--main-color);
+      font-family: 'Orbitron', sans-serif;
+      box-shadow: 0 0 5px rgba(0, 255, 200, 0.5) inset;
+      text-align: center;
+      font-size: 1em;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .point-button {
+      padding: 14px 10px;
+      font-size: 0.9em;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border: none;
+      color: #111;
+    }
+
+    .btn-entrada { background-color: var(--success-color); box-shadow: 0 0 10px var(--success-color); }
+    .btn-pausa { background-color: var(--warning-color); color: #222; box-shadow: 0 0 10px var(--warning-color); }
+    .btn-retorno { background-color: var(--main-color); box-shadow: 0 0 10px var(--main-color); }
+    .btn-saida { background-color: var(--error-color); box-shadow: 0 0 10px var(--error-color); }
+
+    .point-button:hover { opacity: 0.9; transform: scale(1.02); }
+    .point-button:active { transform: scale(0.98); }
+
+    #messageArea {
+      min-height: 44px;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      font-size: 0.95em;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      text-align: left;
+    }
+
+    #messageArea.visible { opacity: 1; }
+    #messageArea.success { color: var(--success-color); border: 1px solid var(--success-color); box-shadow: 0 0 10px rgba(57, 255, 20, 0.35); }
+    #messageArea.error { color: var(--error-color); border: 1px solid var(--error-color); box-shadow: 0 0 10px rgba(255, 0, 112, 0.35); }
+    #messageArea.info { color: var(--main-color); border: 1px solid var(--main-color); box-shadow: 0 0 10px rgba(0, 255, 200, 0.35); }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .action-row button {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,255,200,0.35);
+      background: rgba(0,0,0,0.35);
+      color: var(--main-color);
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .action-row button:hover {
+      border-color: var(--main-color);
+      box-shadow: 0 0 10px rgba(0,255,200,0.35);
+    }
+
+    .control-panel {
+      background: rgba(15, 20, 30, 0.8);
+      border: 2px solid var(--main-color);
+      box-shadow: 0 0 20px rgba(0, 255, 200, 0.4), 0 0 5px rgba(0, 255, 200, 0.2) inset;
+      border-radius: 15px;
+      padding: 24px;
+      max-width: 520px;
+      width: 100%;
+      backdrop-filter: blur(5px);
+    }
+
+    .control-panel h2 {
+      font-size: 1.2em;
+      text-align: center;
+      margin-bottom: 16px;
+      color: var(--warning-color);
+      text-shadow: 0 0 5px var(--warning-color);
+    }
+
+    #employeeList {
+      list-style: none;
+      padding: 0;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .employee-card {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(0, 255, 200, 0.3);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .employee-card:hover {
+      border-color: var(--main-color);
+      box-shadow: 0 0 10px rgba(0, 255, 200, 0.35);
+    }
+
+    .employee-card strong {
+      display: block;
+      font-size: 1.05em;
+      color: var(--main-color);
+      border-bottom: 1px dashed rgba(0, 255, 200, 0.2);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .status { font-weight: 700; }
+    .counter { font-size: 0.95em; color: var(--warning-color); margin-top: 4px; }
+
+    .status.trabalhando { color: var(--success-color); }
+    .status.pausa { color: var(--warning-color); }
+    .status.fora { color: var(--error-color); }
+
+    #employeeList::-webkit-scrollbar { width: 8px; }
+    #employeeList::-webkit-scrollbar-track { background: var(--bg-color); }
+    #employeeList::-webkit-scrollbar-thumb { background: rgba(0, 255, 200, 0.35); border-radius: 10px; }
+    #employeeList::-webkit-scrollbar-thumb:hover { background: var(--main-color); }
+
+    .gemini-signature, .copilot-signature {
+      margin-top: 16px;
+      font-size: 0.8em;
+      color: rgba(0, 255, 200, 0.4);
+      text-align: center;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="terminal-container">
+    <div class="header">
+      <h1>NEO PONTO PRO</h1>
+      <h2>Terminal de Marcação de Jornada</h2>
+    </div>
+
+    <div id="clockDisplay" class="clock">00:00:00</div>
+    <div id="dateDisplay" class="date-display">DATA - DIA</div>
+
+    <input type="text" id="employeeID" placeholder="DIGITE SEU ID (Apenas números)"/>
+
+    <div class="button-grid">
+      <button class="point-button btn-entrada" onclick="registerPoint('ENTRADA')">1. ENTRADA</button>
+      <button class="point-button btn-pausa" onclick="registerPoint('PAUSA')">2. PAUSA/LANCHE</button>
+      <button class="point-button btn-retorno" onclick="registerPoint('RETORNO')">3. RETORNO</button>
+      <button class="point-button btn-saida" onclick="registerPoint('SAIDA')">4. SAÍDA</button>
+    </div>
+
+    <div id="messageArea" class="message-area"></div>
+
+    <div class="action-row">
+      <button onclick="exportHistory()">Exportar</button>
+      <button onclick="resetSystem()">Resetar</button>
+      <button onclick="toggleTheme()">Tema</button>
+    </div>
+  </div>
+
+  <div class="control-panel">
+    <h2>STATUS DA JORNADA | CONTROLE DE TEMPO</h2>
+    <ul id="employeeList"></ul>
+    <div class="gemini-signature">Feito 100% por Gemini</div>
+    <div class="copilot-signature">Feito com Copilot 🤖</div>
+  </div>
+
+  <script>
+    const clockDisplay = document.getElementById('clockDisplay');
+    const dateDisplay = document.getElementById('dateDisplay');
+    const messageArea = document.getElementById('messageArea');
+    const employeeIDInput = document.getElementById('employeeID');
+    const employeeListDiv = document.getElementById('employeeList');
+
+    const EMPLOYEE_KEY = 'neoPontoEmployees';
+    let employees = {};
+
+    // Carrega dados e retoma timers
+    function loadEmployees() {
+      const data = localStorage.getItem(EMPLOYEE_KEY);
+      if (data) {
+        try {
+          employees = JSON.parse(data) || {};
+        } catch {
+          employees = {};
+        }
+      }
+      Object.keys(employees).forEach(id => {
+        const emp = employees[id];
+        // Evita intervalos "fantasmas" após reload
+        if (emp.intervalId) {
+          clearInterval(emp.intervalId);
+          emp.intervalId = null;
+        }
+        // Se estava trabalhando, compensa tempo e reinicia contagem
+        if (emp.status === 'TRABALHANDO' && emp.lastActiveTime) {
+          const timeLost = Date.now() - emp.lastActiveTime;
+          if (timeLost > 0) emp.totalWorkedMs += timeLost;
+          startTimer(id);
+        }
+      });
+      renderEmployeeList();
+    }
+
+    function saveEmployees() {
+      localStorage.setItem(EMPLOYEE_KEY, JSON.stringify(employees));
+    }
+
+    function showMessage(msg, type) {
+      messageArea.className = 'message-area';
+      messageArea.classList.remove('success', 'error', 'info', 'visible');
+      setTimeout(() => {
+        messageArea.textContent = msg;
+        messageArea.classList.add('visible', type);
+      }, 80);
+      setTimeout(() => {
+        messageArea.classList.remove('visible');
+      }, 5000);
+    }
+
+    function formatTime(ms) {
+      if (ms < 0 || !Number.isFinite(ms)) ms = 0;
+      const totalSeconds = Math.floor(ms / 1000);
+      const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      return `${hours}:${minutes}:${seconds}`;
+    }
+
+    function startTimer(id) {
+      const employee = employees[id];
+      if (!employee) return;
+      if (employee.intervalId) return; // já está contando
+
+      employee.lastActiveTime = Date.now();
+      employee.intervalId = setInterval(() => {
+        const now = Date.now();
+        const elapsed = now - (employee.lastActiveTime || now);
+        if (elapsed > 0) employee.totalWorkedMs += elapsed;
+        employee.lastActiveTime = now;
+        renderEmployeeList();
+        saveEmployees();
+      }, 1000);
+    }
+
+    function stopTimer(id) {
+      const employee = employees[id];
+      if (!employee) return;
+      if (employee.intervalId) {
+        clearInterval(employee.intervalId);
+        employee.intervalId = null;
+      }
+      employee.lastActiveTime = 0;
+      saveEmployees();
+    }
+
+    function registerPoint(type) {
+      const employeeID = employeeIDInput.value.trim();
+      if (!employeeID || !/^\d{1,10}$/.test(employeeID)) {
+        showMessage('ERRO: ID do Funcionário deve conter apenas números (até 10 dígitos).', 'error');
+        return;
+      }
+
+      const now = Date.now();
+      let employee = employees[employeeID] || {
+        id: employeeID,
+        status: 'FORA',
+        totalWorkedMs: 0,
+        lastPointTime: 0,
+        intervalId: null,
+        lastActiveTime: 0,
+        history: []
+      };
+
+      const pointTime = new Date(now).toLocaleTimeString('pt-BR');
+      const date = new Date(now).toLocaleDateString('pt-BR');
+      const log = `${date} ${pointTime} - ${type}`;
+
+      let success = true;
+
+      switch (type) {
+        case 'ENTRADA':
+          if (employee.status !== 'FORA') {
+            success = false;
+            showMessage(`ERRO: ID ${employeeID} já está em ${employee.status}. Use PAUSA ou SAÍDA.`, 'error');
+          } else {
+            // Novo turno: zera tempo acumulado
+            employee.totalWorkedMs = 0;
+            employee.status = 'TRABALHANDO';
+            startTimer(employeeID);
+            showMessage(`[${type}] - ID ${employeeID}: ENTRADA às ${pointTime}. Bom trabalho!`, 'success');
+          }
+          break;
+
+        case 'PAUSA':
+          if (employee.status !== 'TRABALHANDO') {
+            success = false;
+            showMessage(`ERRO: ID ${employeeID} não está TRABALHANDO. Status atual: ${employee.status}.`, 'error');
+          } else {
+            stopTimer(employeeID);
+            employee.status = 'PAUSA';
+            showMessage(`[${type}] - ID ${employeeID}: PAUSA/LANCHE às ${pointTime}.`, 'info');
+          }
+          break;
+
+        case 'RETORNO':
+          if (employee.status !== 'PAUSA') {
+            success = false;
+            showMessage(`ERRO: ID ${employeeID} não está em PAUSA. Status atual: ${employee.status}.`, 'error');
+          } else {
+            employee.status = 'TRABALHANDO';
+            startTimer(employeeID);
+            showMessage(`[${type}] - ID ${employeeID}: RETORNO às ${pointTime}.`, 'success');
+          }
+          break;
+
+        case 'SAIDA':
+          if (employee.status === 'FORA') {
+            success = false;
+            showMessage(`ERRO: ID ${employeeID} já está FORA.`, 'error');
+          } else {
+            stopTimer(employeeID);
+            const totalTime = formatTime(employee.totalWorkedMs);
+            showMessage(`[${type}] - ID ${employeeID}: SAÍDA registrada. Tempo Total: ${totalTime}`, 'error');
+            employee.status = 'FORA';
+          }
+          break;
+
+        default:
+          success = false;
+          showMessage('ERRO: Ação de ponto desconhecida.', 'error');
+      }
+
+      if (success) {
+        employee.lastPointTime = now;
+        employee.history.push({ log, time: now, type });
+        if (employee.history.length > 20) employee.history.shift();
+      }
+
+      employees[employeeID] = employee;
+      saveEmployees();
+      renderEmployeeList();
+      employeeIDInput.value = '';
+    }
+
+    function renderEmployeeList() {
+      const sortedEmployees = Object.values(employees).sort((a, b) => {
+        const order = { 'TRABALHANDO': 1, 'PAUSA': 2, 'FORA': 3 };
+        return (order[a.status] || 99) - (order[b.status] || 99);
+      });
+
+      employeeListDiv.innerHTML = '';
+      sortedEmployees.forEach(emp => {
+        const li = document.createElement('li');
+        li.className = 'employee-card';
+        const statusClass = (emp.status || 'FORA').toLowerCase();
+
+        const lastPointText = emp.history.length > 0
+          ? new Date(emp.lastPointTime).toLocaleTimeString('pt-BR')
+          : 'N/A';
+
+        li.innerHTML = `
+          <strong>ID: ${emp.id}</strong>
+          <p>Status: <span class="status ${statusClass}">${emp.status}</span></p>
+          <p>Último Ponto: ${lastPointText}</p>
+          <p class="counter">Tempo Total: ${formatTime(emp.totalWorkedMs)}</p>
+        `;
+        employeeListDiv.appendChild(li);
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      const dateOptions = { day: '2-digit', month: '2-digit', year: 'numeric', weekday: 'long' };
+      clockDisplay.textContent = now.toLocaleTimeString('pt-BR', timeOptions);
+      const dateString = now.toLocaleDateString('pt-BR', dateOptions).toUpperCase();
+      dateDisplay.textContent = dateString.replace(', ', ' - ');
+    }
+
+    function exportHistory() {
+      const dataStr = JSON.stringify(employees, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'historico_neo_ponto.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showMessage('Histórico exportado em JSON.', 'info');
+    }
+
+    function resetSystem() {
+      localStorage.removeItem(EMPLOYEE_KEY);
+      // Para todos os timers antes de resetar
+      Object.values(employees).forEach(emp => {
+        if (emp.intervalId) clearInterval(emp.intervalId);
+      });
+      employees = {};
+      renderEmployeeList();
+      showMessage('Sistema resetado com sucesso.', 'info');
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+      const theme = document.body.classList.contains('light-mode') ? 'Claro' : 'Escuro';
+      showMessage(`Tema alternado: ${theme}.`, 'info');
+    }
+
+    window.onload = () => {
+      loadEmployees();
+      updateClock();
+      setInterval(updateClock, 1000);
+    };
+
+    // Enter no campo ID para marcar ENTRADA rapidamente
+    employeeIDInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') registerPoint('ENTRADA');
+    });
+  </script>
+</body>
+</html>
+```
